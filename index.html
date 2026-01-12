@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SecureChat AI</title>
+    
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar">
+    <div class="brand">🔐 SecureChat AI</div>
+
+    <div class="top-controls">
+        <label class="voice-toggle">
+            <input type="checkbox" id="voiceToggle" checked>
+            <span>🔊 Voice</span>
+        </label>
+
+        <select id="voiceType">
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+        </select>
+    </div>
+</div>
+
+<div class="app">
+    <header>
+        <h1>🔐 SecureChat AI</h1>
+        <p>Smart protection against scam messages</p>
+    </header>
+    <div class="bot-avatar" id="botAvatar">
+    🤖
+</div>
+
+    <div id="chat"></div>
+
+    <form id="chatForm">
+        <input id="userInput" placeholder="Paste suspicious message..." />
+        <button type="submit">Scan</button>
+    </form>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

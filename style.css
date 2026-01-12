@@ -1,0 +1,164 @@
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #020617;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #000;
+}
+
+.app {
+    width: 420px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+header {
+    background: linear-gradient(90deg, #2563eb, #9333ea);
+    color: white;
+    padding: 16px;
+    text-align: center;
+}
+
+#chat {
+    height: 320px;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.bubble {
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    max-width: 85%;
+    font-size: 14px;
+}
+
+.user {
+    background: #2563eb;
+    color: white;
+    margin-left: auto;
+}
+
+.bot {
+    background: #f1f5f9;
+    border-left: 4px solid #64748b;
+}
+
+.bot.low { border-left-color: #22c55e; }
+.bot.medium { border-left-color: #facc15; }
+.bot.high { border-left-color: #ef4444; }
+
+form {
+    display: flex;
+    padding: 12px;
+    gap: 8px;
+    border-top: 1px solid #e5e7eb;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5f5;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    cursor: pointer;
+}
+.voice-controls {
+    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.voice-controls label {
+    color: white;
+}
+
+.voice-controls select {
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+}
+.topbar {
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.top-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.top-controls select {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.top-controls option {
+    color: black;
+}
+
+.voice-toggle {
+    font-size: 12px;
+    cursor: pointer;
+}
+body {
+    padding-top: 50px;
+}
+.bot-avatar {
+    width: 60px;
+    height: 60px;
+    margin: 10px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, #38bdf8, #0f172a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    transition: transform 0.2s ease;
+}
+
+/* Speaking animation */
+.bot-avatar.speaking {
+    animation: speakPulse 1s infinite;
+}
+
+@keyframes speakPulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
