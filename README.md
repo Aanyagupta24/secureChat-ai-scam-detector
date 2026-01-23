@@ -61,8 +61,13 @@ cd secureChat-ai-scam-detector
 
 ---
 
+---
+
 ## Hackathon Participation
 
-This project was developed as part of the **HackSecureX 2026 Hackathon** by Team CodeCatalyst. All team members contributed equally. 
+This project was developed as part of the **HackSecureX 2026 Hackathon** by **Team CodeCatalyst**.  
+All team members contributed equally.  
 
 Please give credit to the original creators if you use or reference this project.
+
+---
