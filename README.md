@@ -53,9 +53,8 @@ secureChat-ai-scam-detector/
 
 ## Getting Started
 
-1. **Clone the repository**:
+### Clone the repository:
 
-```bash
 git clone https://github.com/Aanyagupta24/secureChat-ai-scam-detector.git
 cd secureChat-ai-scam-detector
 
