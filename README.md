@@ -17,7 +17,7 @@ secureChat-ai-scam-detector/
 │ ├── index.html
 │ └── ...other assets
 │
-├── README.md # Project overview and instructions (this file)
+└── README.md # Project overview and instructions (this file)
 
 
 ---
@@ -56,11 +56,5 @@ secureChat-ai-scam-detector/
 1. **Clone the repository**:
 
 ```bash
-git clone https://github.com/your-username/secureChat-ai-scam-detector.git
+git clone https://github.com/Aanyagupta24/secureChat-ai-scam-detector.git
 cd secureChat-ai-scam-detector
-
-## Usage
-
-- Open `index.html` in your browser.
-- For live chat scanning, type messages in the input box.
-- Observe the AI alerts and risk classification in real-time.
