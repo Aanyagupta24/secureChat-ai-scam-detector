@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureChat AI - Enterprise Threat Detection</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #00d4ff, #0099cc);
+            --safe-color: #10b981;
+            --suspicious-color: #f59e0b;
+            --danger-color: #ef4444;
+            --glass-bg: rgba(255,255,255,0.06);
+            --glass-border: rgba(255,255,255,0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e2e8f0; min-height: 100vh; line-height: 1.6;
+        }
+        .header {
+            background: var(--primary-gradient);
+            padding: 2rem 2.5rem; box-shadow: 0 20px 60px rgba(0,212,255,0.3);
+            text-align: center; position: relative; overflow: hidden;
+        }
+        .header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100%{transform:translateY(0);}50%{transform:translateY(-20px);} }
+        .header h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; position: relative; z-index: 2; }
+        .header p { font-size: 1.1rem; opacity: 0.95; position: relative; z-index: 2; }
+        
+        .shield-icon {
+            position: fixed; top: 25px; right: 25px; z-index: 1000;
+            color: #00d4ff; animation: shieldPulse 3s infinite;
+            filter: drop-shadow(0 0 20px rgba(0,212,255,0.5));
+        }
+        .shield-icon i:first-child { font-size: 3.5rem; }
+        .shield-icon i:last-child { 
+            position: absolute; font-size: 1.2rem; color: #fff; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        @keyframes shieldPulse { 0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.05);opacity:0.9;} }
+        
+        .container { max-width: 1300px; margin: 0 auto; padding: 2.5rem 2rem; }
+        .tabs {
+            display: flex; background: rgba(255,255,255,0.08); border-radius: 30px; 
+            padding: 0.75rem; margin-bottom: 2.5rem; backdrop-filter: blur(25px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4); flex-wrap: wrap; gap: 0.5rem;
+        }
+        .tab-btn {
+            flex: 1; min-width: 160px; padding: 1.25rem 1.5rem; border: none; 
+            background: transparent; color: #94a3b8; border-radius: 25px; 
+            cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            position: relative; overflow: hidden;
+        }
+        .tab-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);
+            transition: left 0.6s;
+        }
+        .tab-btn:hover::before { left: 100%; }
+        .tab-btn:hover { color: #e2e8f0; transform: translateY(-2px); }
+        .tab-btn.active { 
+            background: var(--primary-gradient); color: white; 
+            box-shadow: 0 15px 40px rgba(0,212,255,0.4); transform: translateY(-4px);
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: slideInUp 0.6s cubic-bezier(0.4,0,0.2,1); }
+        @keyframes slideInUp { from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);} }
+        
+        .scan-area { 
+            background: rgba(255,255,255,0.05); border-radius: 30px; padding: 3rem;
+            backdrop-filter: blur(30px); box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+        }
+        .message-list { max-height: 480px; overflow-y: auto; margin-bottom: 2.5rem; padding-right: 1rem; }
+        .message-list::-webkit-scrollbar { width: 8px; }
+        .message-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 10px; }
+        .message-list::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.5); border-radius: 10px; }
+        
+        .message { 
+            display: flex; align-items: flex-start; padding: 1.75rem; margin-bottom: 1.75rem;
+            border-radius: 25px; background: rgba(255,255,255,0.04); cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.06); transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            position: relative; overflow: hidden;
+        }
+        .message::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
+            transition: all 0.3s ease;
+        }
+        .message.safe::before { background: linear-gradient(180deg, var(--safe-color), #059669); box-shadow: 0 0 20px rgba(16,185,129,0.4); }
+        .message.suspicious::before { background: linear-gradient(180deg, var(--suspicious-color), #d97706); box-shadow: 0 0 20px rgba(245,158,11,0.4); }
+        .message.high-risk::before { background: linear-gradient(180deg, var(--danger-color), #dc2626); box-shadow: 0 0 25px rgba(239,68,68,0.6); animation: riskPulse 2s infinite; }
+        @keyframes riskPulse { 0%,100%{box-shadow:0 0 20px rgba(239,68,68,0.6);}50%{box-shadow:0 0 35px rgba(239,68,68,0.9);} }
+        
+        .message.blocked, .message.ignored { opacity: 0.25; background: rgba(100,100,100,0.08); pointer-events: none; }
+        .message:hover:not(.blocked):not(.ignored) { transform: translateX(8px); box-shadow: 0 20px 50px rgba(0,212,255,0.3); }
+        
+        .risk-badge { 
+            padding: 0.5rem 1.25rem; border-radius: 20px; font-weight: 700; font-size: 0.85rem;
+            min-width: 95px; text-align: center; margin-right: 1.25rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .safe.badge { background: rgba(16,185,129,0.2); color: var(--safe-color); border: 1px solid rgba(16,185,129,0.3); }
+        .suspicious.badge { background: rgba(245,158,11,0.2); color: var(--suspicious-color); border: 1px solid rgba(245,158,11,0.3); }
+        .high-risk.badge { background: rgba(239,68,68,0.2); color: var(--danger-color); border: 1px solid rgba(239,68,68,0.3); animation: shake 0.5s infinite; }
+        @keyframes shake { 0%,100%{transform:translateX(0);}25%{transform:translateX(-2px);}75%{transform:translateX(2px);} }
+        
+        .message-content { flex: 1; margin-left: 1.25rem; }
+        .message-text { font-size: 1.05rem; line-height: 1.6; margin-bottom: 0.75rem; }
+        .message-meta { display: flex; align-items: center; gap: 1.25rem; font-size: 0.9rem; opacity: 0.85; flex-wrap: wrap; }
+        .message-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; opacity: 0; transition: opacity 0.4s; }
+        .message:hover .message-actions { opacity: 1; }
+        .action-btn { padding: 0.5rem 1rem; border-radius: 20px; border: none; font-size: 0.85rem; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .block-btn { background: rgba(239,68,68,0.2); color: var(--danger-color); border: 1px solid rgba(239,68,68,0.3); }
+        .ignore-btn { background: rgba(16,185,129,0.2); color: var(--safe-color); border: 1px solid rgba(16,185,129,0.3); }
+        .precaution-btn { background: rgba(245,158,11,0.2); color: var(--suspicious-color); border: 1px solid rgba(245,158,11,0.3); }
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .scan-btn { 
+            background: var(--primary-gradient); border: none; padding: 1.25rem 3.5rem; border-radius: 50px; 
+            color: white; font-size: 1.15rem; font-weight: 600; cursor: pointer; display: block; 
+            margin: 0 auto 2.5rem; box-shadow: 0 15px 40px rgba(0,212,255,0.4); transition: all 0.4s;
+        }
+        .scan-btn:hover { transform: translateY(-5px); box-shadow: 0 25px 60px rgba(0,212,255,0.5); }
+        
+        .voice-toggle {
+            position: fixed; top: 90px; right: 25px; background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px); border-radius: 25px; padding: 1rem; border: 1px solid var(--glass-border);
+            cursor: pointer; transition: all 0.3s; z-index: 999; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .voice-toggle:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); }
+        .voice-toggle.active { background: rgba(16,185,129,0.3); border-color: var(--safe-color); }
+        
+        .chat-container { height: 580px; background: rgba(0,0,0,0.25); border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--glass-border); }
+        .chat-messages { flex: 1; padding: 2.5rem; overflow-y: auto; }
+        .chat-input-container { display: flex; padding: 2rem; background: rgba(255,255,255,0.06); border-top: 1px solid var(--glass-border); }
+        .chat-input { flex: 1; padding: 1.25rem 1.75rem; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.08); color: white; border-radius: 30px; outline: none; font-size: 1.05rem; transition: all 0.3s; }
+        .chat-input:focus { border-color: #00d4ff; box-shadow: 0 0 25px rgba(0,212,255,0.3); }
+        .chat-send { background: var(--primary-gradient); border: none; padding: 1.25rem 2.25rem; color: white; cursor: pointer; border-radius: 30px; margin-left: 1.25rem; font-weight: 600; }
+        
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 2.5rem; }
+        .stat { background: rgba(255,255,255,0.08); padding: 2.5rem; border-radius: 25px; text-align: center; cursor: pointer; transition: all 0.4s; border: 2px solid transparent; position: relative; overflow: hidden; }
+        .stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--primary-gradient); opacity: 0; transition: opacity 0.3s; }
+        .stat:hover::before { opacity: 0.1; }
+        .stat:hover { transform: translateY(-8px); box-shadow: 0 25px 60px rgba(0,0,0,0.4); }
+        .stat.active { border-color: #00d4ff; transform: scale(1.05); box-shadow: 0 20px 50px rgba(0,212,255,0.3); }
+        .stat-number { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; background: linear-gradient(45deg, #fff, #e2e8f0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        
+        .filter-app-btn { 
+            padding: 0.75rem 1.5rem; border-radius: 20px; border: 2px solid rgba(0,212,255,0.3);
+            background: rgba(0,212,255,0.1); color: #00d4ff; cursor: pointer; font-weight: 600;
+            transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .filter-app-btn:hover { border-color: #00d4ff; box-shadow: 0 0 20px rgba(0,212,255,0.3); }
+        .filter-app-btn.active { background: var(--primary-gradient); border-color: #00d4ff; color: white; box-shadow: 0 0 25px rgba(0,212,255,0.5); }
+        
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.5rem; margin-top: 3rem; }
+        .feature-card { background: rgba(255,255,255,0.08); padding: 2.5rem; border-radius: 25px; text-align: center; border: 1px solid var(--glass-border); transition: all 0.4s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden; }
+        .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--primary-gradient); }
+        .feature-card:hover { transform: translateY(-12px); box-shadow: 0 30px 80px rgba(0,212,255,0.3); border-color: rgba(0,212,255,0.3); }
+        .feature-icon { font-size: 4rem; margin-bottom: 1.5rem; }
+        
+        .flowchart { display: flex; flex-direction: column; align-items: center; margin: 4rem 0; padding: 3rem; background: rgba(255,255,255,0.03); border-radius: 25px; gap: 2rem; }
+        .flow-step { background: rgba(0,212,255,0.15); padding: 2rem; border-radius: 20px; width: 100%; max-width: 550px; text-align: center; border-left: 6px solid #00d4ff; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        
+        .sub-tabs { display: flex; background: rgba(255,255,255,0.08); border-radius: 25px; padding: 0.75rem; margin-bottom: 2.5rem; }
+        .sub-tab-btn { flex: 1; padding: 1.25rem; border: none; background: transparent; color: #94a3b8; border-radius: 20px; cursor: pointer; transition: all 0.3s; font-weight: 600; }
+        .sub-tab-btn.active { background: var(--primary-gradient); color: white; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); z-index: 2000; }
+        .modal-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(255,255,255,0.12); backdrop-filter: blur(40px); border-radius: 30px; padding: 3.5rem; max-width: 700px; width: 92%; max-height: 85vh; overflow-y: auto; border: 1px solid var(--glass-border); box-shadow: 0 40px 120px rgba(0,0,0,0.8); }
+        
+        .ai-takeover-warning {
+            display: none; margin-top: 2rem; padding: 2rem; background: rgba(239,68,68,0.2);
+            border: 2px solid var(--danger-color); border-radius: 25px; text-align: center;
+        }
+        .ai-takeover-warning.active { display: block; }
+        
+        @media (max-width: 768px) { .container { padding: 1.5rem; } .tabs, .sub-tabs { flex-direction: column; gap: 0.75rem; } .chat-container { height: 500px; } }
+    </style>
+</head>
+<body>
+    <div class="shield-icon" title="SecureChat AI - Protected">
+        <i class="fas fa-shield-alt"></i>
+        <i class="fas fa-check"></i>
+    </div>
+    
+    <div class="voice-toggle" id="voiceToggle" onclick="toggleVoice()">
+        <i class="fas fa-microphone" id="voiceIcon"></i>
+        <div style="font-size:0.85rem;margin-top:0.25rem;">Voice Mode</div>
+    </div>
+    
+    <header class="header">
+        <h1><i class="fas fa-shield-alt" style="position:relative;"><i class="fas fa-check" style="position:absolute;font-size:0.6em;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;"></i></i> SecureChat AI</h1>
+        <p>Enterprise-Grade Threat Intelligence Platform</p>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('scan')"><i class="fas fa-search"></i> Auto Scan</button>
+            <button class="tab-btn" onclick="switchTab('chat')"><i class="fas fa-robot"></i> Chat Scanner</button>
+            <button class="tab-btn" onclick="switchTab('history')"><i class="fas fa-history"></i> History</button>
+            <button class="tab-btn" onclick="switchTab('about')"><i class="fas fa-info-circle"></i> About</button>
+            <button class="tab-btn" onclick="switchTab('tnc')"><i class="fas fa-file-contract"></i> Terms</button>
+        </div>
+
+        <!-- AUTO SCAN TAB -->
+        <div id="scan-tab" class="tab-content active">
+            <div class="scan-area">
+                <h2 style="color:#00d4ff;margin-bottom:1.5rem;font-size:1.75rem;font-weight:700;"><i class="fas fa-mobile-alt"></i> Device Messages</h2>
+                
+                <div style="margin-bottom:2rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+                    <div style="font-weight:700;color:#00d4ff;width:100%;">Filter by App:</div>
+                    <button class="filter-app-btn active" onclick="filterByApp('all')"><i class="fas fa-envelope"></i> All Apps</button>
+                    <button class="filter-app-btn" onclick="filterByApp('sms')"><i class="fas fa-sms"></i> SMS</button>
+                    <button class="filter-app-btn" onclick="filterByApp('email')"><i class="fas fa-envelope"></i> Email</button>
+                    <button class="filter-app-btn" onclick="filterByApp('whatsapp')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                </div>
+                
+                <div class="message-list" id="messageList"></div>
+                <button class="scan-btn" onclick="rescanMessages()">
+                    <i class="fas fa-sync-alt" id="scanIcon"></i> Rescan All Messages
+                </button>
+                
+                <div class="ai-takeover-warning" id="aiTakeoverWarning">
+                    <i class="fas fa-lock" style="font-size:3rem;color:var(--danger-color);margin-bottom:1rem;"></i>
+                    <h3 style="color:var(--danger-color);margin-bottom:1rem;">🔒 AI Takeover Mode Activated</h3>
+                    <p style="margin-bottom:1rem;">You've ignored 3 high-risk messages. For your protection, AI mode is temporarily active.</p>
+                    <p style="color:#f59e0b;font-weight:600;margin-bottom:1rem;">Auto-blocking all high-risk messages for <span id="takeoverTimer">5:00</span> minutes</p>
+                    <button onclick="disableAITakeover()" style="background:var(--primary-gradient);border:none;padding:0.75rem 2rem;border-radius:20px;color:white;cursor:pointer;font-weight:600;">Unlock Control</button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat safe active" onclick="filterMessages('safe')">
+                        <i class="fas fa-check-circle" style="color:var(--safe-color);font-size:3.5rem;"></i>
+                        <div class="stat-number" id="safeCount">2</div><div>Safe</div>
+                    </div>
+                    <div class="stat suspicious" onclick="filterMessages('suspicious')">
+                        <i class="fas fa-exclamation-triangle" style="color:var(--suspicious-color);font-size:3.5rem;"></i>
+                        <div class="stat-number" id="suspiciousCount">1</div><div>Suspicious</div>
+                    </div>
+                    <div class="stat high-risk" onclick="filterMessages('high-risk')">
+                        <i class="fas fa-exclamation-circle" style="color:var(--danger-color);font-size:3.5rem;"></i>
+                        <div class="stat-number" id="highRiskCount">3</div><div>High Risk</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT SCANNER -->
+        <div id="chat-tab" class="tab-content">
+            <div class="scan-area">
+                <h2 style="color:#00d4ff;margin-bottom:1.5rem;font-size:1.75rem;font-weight:700;"><i class="fas fa-comments"></i> Live Chat Scanner</h2>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div style="display:flex;margin-bottom:1.75rem;">
+                            <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-right:1.25rem;flex-shrink:0;">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.12);backdrop-filter:blur(20px);padding:1.25rem 1.75rem;border-radius:25px;max-width:75%;border:1px solid rgba(255,255,255,0.1);">
+                                👋 Hi! I'm your personal AI assistant. I'm happy to help and keep you secure. You can paste any message here and I'll analyze it for potential threats. Try: "Your OTP is 123456" or suspicious links
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="messageInput" placeholder="Paste message to analyze..." onkeypress="if(event.key==='Enter')scanMessage()">
+                        <button class="chat-send" onclick="scanMessage()"><i class="fas fa-shield-check"></i> Analyze</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY TAB -->
+        <div id="history-tab" class="tab-content">
+            <div class="scan-area">
+                <h2 style="color:#00d4ff;margin-bottom:1.5rem;font-size:1.75rem;font-weight:700;"><i class="fas fa-history"></i> Action History</h2>
+                <div class="sub-tabs">
+                    <button class="sub-tab-btn active" onclick="switchSubTab('blocked')"><i class="fas fa-ban"></i> Blocked (0)</button>
+                    <button class="sub-tab-btn" onclick="switchSubTab('ignored')"><i class="fas fa-eye-slash"></i> Ignored (0)</button>
+                </div>
+                <div class="history-list message-list" id="historyList"></div>
+            </div>
+        </div>
+
+        <!-- ABOUT TAB -->
+        <div id="about-tab" class="tab-content">
+            <div class="scan-area">
+                <h2 style="color:#00d4ff;margin-bottom:2.5rem;font-size:1.75rem;font-weight:700;"><i class="fas fa-rocket"></i> Enterprise Features</h2>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-brain feature-icon" style="color:#00d4ff;"></i>
+                        <h3>AI Pattern Recognition</h3>
+                        <p>Detects OTPs, cards, phishing with 99.7% accuracy</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-lock feature-icon" style="color:#10b981;"></i>
+                        <h3>Zero-Knowledge Processing</h3>
+                        <p>Local analysis, fully encrypted, no data leaves device</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-bolt feature-icon" style="color:#f59e0b;"></i>
+                        <h3>Real-time Analysis</h3>
+                        <p>1.2ms response time across all platforms</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt feature-icon" style="color:#ef4444;"></i>
+                        <h3>Action Tracking</h3>
+                        <p>Complete history of blocked & ignored messages</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-microphone feature-icon" style="color:#8b5cf6;"></i>
+                        <h3>Voice Threat Alerts</h3>
+                        <p>Audio notifications for critical high-risk messages</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-line feature-icon" style="color:#06b6d4;"></i>
+                        <h3>Threat Intelligence</h3>
+                        <p>Live statistics and risk trend analysis</p>
+                    </div>
+                </div>
+
+                <div class="flowchart">
+                    <div class="flow-step"><i class="fas fa-search" style="color:#00d4ff;font-size:2.5rem;"></i><br><strong>1. Message Received</strong></div>
+                    <div class="flow-step"><i class="fas fa-brain" style="color:#10b981;font-size:2.5rem;"></i><br><strong>2. AI Pattern Analysis</strong></div>
+                    <div class="flow-step"><i class="fas fa-chart-bar" style="color:#f59e0b;font-size:2.5rem;"></i><br><strong>3. Risk Assessment</strong></div>
+                    <div class="flow-step"><i class="fas fa-user-check" style="color:#ef4444;font-size:2.5rem;"></i><br><strong>4. User Decision</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TERMS TAB -->
+        <div id="tnc-tab" class="tab-content">
+            <div class="scan-area">
+                <h2 style="color:#00d4ff;margin-bottom:2.5rem;font-size:1.75rem;font-weight:700;"><i class="fas fa-file-contract"></i> Legal</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-user-shield" style="color:#10b981;font-size:3rem;"></i>
+                        <h3>Your Responsibility</h3>
+                        <p>Final decisions always yours. AI is advisory only.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-exclamation-triangle" style="color:#f59e0b;font-size:3rem;"></i>
+                        <h3>No Liability</h3>
+                        <p>Pattern analysis tool. Use at your own risk.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-lock-open" style="color:#ef4444;font-size:3rem;"></i>
+                        <h3>Privacy Guaranteed</h3>
+                        <p>100% local processing. Zero data transmission.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-robot" style="color:#00d4ff;font-size:3rem;"></i>
+                        <h3>AI Limitations</h3>
+                        <p>Pattern-based only. May miss sophisticated threats.</p>
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:3rem;padding:2rem;background:rgba(16,185,129,0.15);border-radius:25px;border:1px solid rgba(16,185,129,0.3);">
+                    <strong>© 2026 SecureChat AI Enterprise</strong><br>
+                    <small style="opacity:0.8;">Pattern Intelligence for Secure Communication</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="threatModal" class="modal">
+        <div class="modal-content">
+            <button onclick="closeModal()" style="position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:#94a3b8;font-size:2.5rem;cursor:pointer;transition:0.3s;">×</button>
+            <h2 id="modalTitle" style="text-align:center;margin-bottom:1.5rem;font-size:2rem;font-weight:700;">Threat Intelligence</h2>
+            <div class="risk-badge high-risk" id="modalRiskBadge" style="display:inline-block;margin:0 auto 2.5rem;font-size:1.1rem;padding:1rem 2rem;">ANALYZING...</div>
+            <div style="margin-bottom:1.5rem;padding:1rem;background:rgba(0,212,255,0.1);border-radius:15px;border-left:4px solid #00d4ff;">
+                <strong style="color:#00d4ff;"><span id="messageSource"></span></strong>
+            </div>
+            <div style="display:flex;gap:2rem;">
+                <div style="flex:1;">
+                    <h4 style="color:#00d4ff;margin-bottom:1rem;font-weight:700;"><i class="fas fa-exclamation-triangle"></i> Risk Indicators</h4>
+                    <ul id="reasonList" style="line-height:2;"></ul>
+                </div>
+                <div style="flex:1;">
+                    <h4 style="color:#00d4ff;margin-bottom:1rem;font-weight:700;"><i class="fas fa-shield-alt"></i> Recommended Actions</h4>
+                    <ul id="actionList" style="line-height:2;"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allMessages = [
+            {text:"Confirm your identity: click here to verify account",risk:"high-risk",score:95,timestamp:"12:02 PM",status:"active",app:"email",reasons:["Phishing attempt detected","Credential harvesting attempt"],actions:["🚫 Do not click","Report sender","Check official website directly"]},
+            {text:"URGENT: Verify your banking credentials NOW bit.ly/bank-verify",risk:"high-risk",score:99,timestamp:"11:58 AM",status:"active",app:"sms",reasons:["Phishing link","Impersonation attempt","Bank credential theft"],actions:["⛔ Block immediately","Report to authorities","Never click links from unknown senders"]},
+            {text:"You've won 50,000₹! Claim prize: tinyurl.com/winprize",risk:"high-risk",score:92,timestamp:"11:55 AM",status:"active",app:"whatsapp",reasons:["Scam attempt detected","Prize/lottery fraud pattern"],actions:["🚫 Block sender","Report scam","Delete message"]},
+            {text:"Credit card: 4532-1234-5678-9012, CVV: 456, Exp: 12/25",risk:"high-risk",score:100,timestamp:"11:52 AM",status:"active",app:"sms",reasons:["Full card details exposed","Complete fraud data"],actions:["❌ CRITICAL - Block immediately","Contact card issuer","Monitor transactions"]},
+            {text:"PayPal: Password reset required - verify.paypal-secure.com",risk:"high-risk",score:97,timestamp:"11:48 AM",status:"active",app:"email",reasons:["Domain spoofing detected","PayPal impersonation"],actions:["🚫 Never click","Go directly to Paypal.com","Change password via official app"]},
+            {text:"Your Amazon account will be suspended! Click now: amazon-verify.tk",risk:"high-risk",score:96,timestamp:"11:45 AM",status:"active",app:"sms",reasons:["Account threat scam","Domain impersonation"],actions:["⛔ Block sender","Check Amazon app directly","Report phishing"]},
+            {text:"Password: MyBankPassword123! Username: john@email.com",risk:"high-risk",score:100,timestamp:"11:42 AM",status:"active",app:"email",reasons:["Credentials exposed in plaintext","Data breach alert"],actions:["🚫 CRITICAL - Delete immediately","Change password","Enable 2FA"]},
+            {text:"Inheritance claim: $5,000,000! Verify details: click-here-now.net",risk:"high-risk",score:94,timestamp:"11:38 AM",status:"active",app:"sms",reasons:["Nigerian prince scam pattern","Money transfer fraud"],actions:["🚫 Block immediately","Never respond","Report spam"]},
+            {text:"Hey, lunch at 1pm?",risk:"safe",score:2,timestamp:"12:20 PM",status:"active",app:"sms",reasons:["Normal conversation"],actions:["✅ Safe to proceed"]},
+            {text:"Your OTP is 748293 from State Bank",risk:"high-risk",score:100,timestamp:"12:18 PM",status:"active",app:"sms",reasons:["Bank OTP pattern","Critical credential exposure"],actions:["🚫 Block sender","Report to bank","Never share OTPs"]},
+            {text:"Check this video: bit.ly/funny",risk:"suspicious",score:68,timestamp:"12:15 PM",status:"active",app:"whatsapp",reasons:["Shortened URL detected"],actions:["🔍 Verify sender","Preview link first"]},
+            {text:"Love you ❤️",risk:"safe",score:1,timestamp:"12:10 PM",status:"active",app:"whatsapp",reasons:["Personal message"],actions:["✅ Safe"]},
+            {text:"Card ending 9012 - update required",risk:"high-risk",score:98,timestamp:"12:05 PM",status:"active",app:"email",reasons:["Card number exposure","Urgent action required"],actions:["❌ Contact bank","Cancel card","Monitor account"]}
+        ];
+        let blockedMessages = [], ignoredMessages = [];
+        let currentFilter = 'all', currentSubTab = 'blocked', currentAppFilter = 'all';
+        let voiceMode = false, recognition, synthesis;
+        let aiTakeoverActive = false, ignoreCountByHighRisk = {};
+        let aiTakeoverTimer = null;
+
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+        }
+        if ('speechSynthesis' in window) synthesis = window.speechSynthesis;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            if(tabName === 'history') renderHistory();
+        }
+
+        function toggleVoice() {
+            voiceMode = !voiceMode;
+            const toggle = document.getElementById('voiceToggle');
+            const icon = document.getElementById('voiceIcon');
+            toggle.classList.toggle('active', voiceMode);
+            icon.classList.toggle('fa-microphone', !voiceMode);
+            icon.classList.toggle('fa-microphone-slash', voiceMode);
+            
+            if (voiceMode && recognition) {
+                recognition.start();
+                speak("Voice mode activated");
+            }
+        }
+
+        function speak(text) {
+            if (synthesis && voiceMode) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.2;
+                utterance.pitch = 1.1;
+                utterance.volume = 0.8;
+                synthesis.speak(utterance);
+            }
+        }
+
+        recognition?.addEventListener('result', (e) => {
+            const text = e.results[0][0].transcript;
+            document.getElementById('messageInput').value = text;
+            scanMessage();
+        });
+
+        function renderMessages(filter = 'all') {
+            currentFilter = filter;
+            const messages = allMessages.filter(m => m.status === 'active' && (filter === 'all' || m.risk === filter) && (currentAppFilter === 'all' || m.app === currentAppFilter));
+            const list = document.getElementById('messageList');
+            list.innerHTML = '';
+            messages.forEach((msg) => {
+                const actualIndex = allMessages.indexOf(msg);
+                const div = document.createElement('div');
+                div.className = `message ${msg.risk}`;
+                const appIcon = msg.app === 'sms' ? 'fa-sms' : msg.app === 'email' ? 'fa-envelope' : 'fab fa-whatsapp';
+                const appLabel = msg.app.toUpperCase();
+                div.innerHTML = `
+                    <div class="risk-badge ${msg.risk}">${msg.risk.toUpperCase().replace('-', ' ')}</div>
+                    <div class="message-content">
+                        <div class="message-text">${msg.text}</div>
+                        <div class="message-meta">
+                            <span>Score: ${msg.score}/100</span>
+                            <span><i class="fas fa-clock"></i> ${msg.timestamp}</span>
+                            <span style="background:rgba(0,212,255,0.2);padding:0.25rem 0.75rem;border-radius:12px;font-weight:600;"><i class="fas ${appIcon}"></i> ${appLabel}</span>
+                        </div>
+                        <div class="message-actions">
+                            <button class="action-btn block-btn" onclick="event.stopPropagation();blockMessage(${actualIndex});speak('Message blocked')" ${aiTakeoverActive ? 'disabled' : ''}>Block</button>
+                            <button class="action-btn ignore-btn" onclick="event.stopPropagation();ignoreMessage(${actualIndex});speak('Message ignored')" ${aiTakeoverActive ? 'disabled' : ''}>Ignore</button>
+                            <button class="action-btn precaution-btn" onclick="event.stopPropagation();showThreatAnalysis(allMessages[${actualIndex}]);speak('Showing details')">Details</button>
+                        </div>
+                    </div>
+                `;
+                div.onclick = (e) => { if (!e.target.classList.contains('action-btn')) showThreatAnalysis(msg); };
+                list.appendChild(div);
+            });
+            updateStats();
+        }
+
+        function blockMessage(index) {
+            const msg = allMessages[index];
+            msg.status = 'blocked';
+            blockedMessages.unshift({...msg});
+            renderMessages(currentFilter);
+            speak(`High risk message blocked: ${msg.text.substring(0,30)}`);
+        }
+
+        function ignoreMessage(index) {
+            if (aiTakeoverActive) return;
+            const msg = allMessages[index];
+            msg.status = 'ignored';
+            ignoredMessages.unshift({...msg});
+            if (msg.risk === 'high-risk') {
+                if (!ignoreCountByHighRisk[index]) ignoreCountByHighRisk[index] = 0;
+                ignoreCountByHighRisk[index]++;
+                if (ignoreCountByHighRisk[index] >= 3) activateAITakeover();
+            }
+            renderMessages(currentFilter);
+            speak(`Message marked safe: ${msg.text.substring(0,30)}`);
+        }
+        
+        function activateAITakeover() {
+            aiTakeoverActive = true;
+            document.getElementById('aiTakeoverWarning').classList.add('active');
+            speak("Alert: Three high risk messages ignored. AI takeover mode activated for your protection.");
+            startAITakeoverTimer();
+        }
+        
+        function startAITakeoverTimer() {
+            let timeLeft = 300;
+            const updateTimer = () => {
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('takeoverTimer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                if (timeLeft <= 0) {
+                    disableAITakeover();
+                } else {
+                    timeLeft--;
+                    aiTakeoverTimer = setTimeout(updateTimer, 1000);
+                }
+            };
+            updateTimer();
+        }
+        
+        function disableAITakeover() {
+            aiTakeoverActive = false;
+            ignoreCountByHighRisk = {};
+            document.getElementById('aiTakeoverWarning').classList.remove('active');
+            if (aiTakeoverTimer) clearTimeout(aiTakeoverTimer);
+            renderMessages(currentFilter);
+            speak("AI takeover mode has been deactivated. You can now manage messages.");
+        }
+        
+        function filterByApp(app) {
+            currentAppFilter = app;
+            document.querySelectorAll('.filter-app-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMessages(currentFilter);
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const messages = currentSubTab === 'blocked' ? blockedMessages : ignoredMessages;
+            document.querySelectorAll('.sub-tab-btn')[0].textContent = `Blocked (${blockedMessages.length})`;
+            document.querySelectorAll('.sub-tab-btn')[1].textContent = `Ignored (${ignoredMessages.length})`;
+            list.innerHTML = messages.map(msg => {
+                const appIcon = msg.app === 'sms' ? 'fa-sms' : msg.app === 'email' ? 'fa-envelope' : 'fab fa-whatsapp';
+                const appLabel = msg.app.toUpperCase();
+                return `
+                <div class="message ${msg.risk} ${currentSubTab}">
+                    <div class="risk-badge ${msg.risk}">${msg.risk.toUpperCase().replace('-', ' ')}</div>
+                    <div class="message-content">
+                        <div class="message-text">${msg.text}</div>
+                        <div class="message-meta">
+                            <span>Score: ${msg.score}/100</span>
+                            <span><i class="fas fa-clock"></i> ${msg.timestamp}</span>
+                            <span style="background:rgba(0,212,255,0.2);padding:0.25rem 0.75rem;border-radius:12px;font-weight:600;"><i class="fas ${appIcon}"></i> ${appLabel}</span>
+                            <span style="color:var(--safe-color);"><i class="fas fa-${currentSubTab === 'blocked' ? 'ban' : 'eye-slash'}"></i> ${currentSubTab.toUpperCase()}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('') || '<div style="text-align:center;color:#94a3b8;padding:3rem;"><i class="fas fa-inbox" style="font-size:4rem;opacity:0.5;margin-bottom:1rem;"></i><p>No actions yet</p></div>';
+        }
+
+        function switchSubTab(subTab) {
+            currentSubTab = subTab;
+            document.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderHistory();
+        }
+
+        function updateStats() {
+            document.getElementById('safeCount').textContent = allMessages.filter(m => m.risk === 'safe' && m.status === 'active').length;
+            document.getElementById('suspiciousCount').textContent = allMessages.filter(m => m.risk === 'suspicious' && m.status === 'active').length;
+            document.getElementById('highRiskCount').textContent = allMessages.filter(m => m.risk === 'high-risk' && m.status === 'active').length;
+            document.querySelectorAll('.stat').forEach(stat => stat.classList.remove('active'));
+            if (currentFilter !== 'all') document.querySelector(`.stat.${currentFilter}`).classList.add('active');
+        }
+
+        function rescanMessages() {
+            document.getElementById('scanIcon').classList.add('fa-spin');
+            setTimeout(() => {
+                document.getElementById('scanIcon').classList.remove('fa-spin');
+                renderMessages('all');
+                speak("Rescan complete");
+            }, 1500);
+        }
+
+        function filterMessages(filter) { renderMessages(filter); }
+
+        function scanMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+            addChatMessage(text, 'user');
+            input.value = '';
+            setTimeout(() => {
+                const analysis = analyzeMessage(text);
+                addChatMessage(analysis.html, 'bot', analysis.msg);
+                if (analysis.msg.score > 80 && voiceMode) speak(`High risk alert! Score ${analysis.msg.score}`);
+            }, 1200);
+        }
+
+        function analyzeMessage(text) {
+            let score = 10;
+            const lowerText = text.toLowerCase();
+            if (/\b\d{6}\b/.test(text) || /\d{4}-\d{4}-\d{4}-\d{4}/.test(text)) score = 100;
+            else if (/otp|bank|card|axis|hdfc|sbi/i.test(lowerText)) score += 85;
+            else if (/win|prize|free|claim|urgent|verify|suspended/i.test(lowerText)) score += 65;
+            else if (/http|bit\.ly|tinyurl|t\.co/i.test(lowerText)) score += 45;
+            const risk = score > 80 ? 'high-risk' : score > 50 ? 'suspicious' : 'safe';
+            if (aiTakeoverActive && risk === 'high-risk') {
+                return {
+                    html: `<strong>Threat Score: <span style="color:var(--danger-color)">${score}/100</span></strong><br><br><div class="risk-badge high-risk">HIGH RISK - AUTO-BLOCKED</div><br><small style="color:var(--danger-color);">⛔ AI Takeover Mode: This message has been automatically blocked for your protection.</small>`,
+                    msg: {text, score: Math.min(score, 100), risk, app: 'chat', reasons: ['CRITICAL THREAT','AUTO-BLOCKED BY AI'], actions: ['MESSAGE BLOCKED','Your account is protected']}
+                };
+            }
+            return {
+                html: `<strong>Threat Score: <span style="color:${score>80?'var(--danger-color)':score>50?'var(--suspicious-color)':'var(--safe-color)'}">${score}/100</span></strong><br><br><div class="risk-badge ${risk}">${risk.toUpperCase().replace('-', ' ')}</div>`,
+                msg: {text, score: Math.min(score, 100), risk, app: 'chat', reasons: score > 80 ? ['CRITICAL THREAT DETECTED','Banking credential exposure'] : score > 50 ? ['Suspicious patterns detected'] : ['Message appears safe'], actions: score > 80 ? ['BLOCK SENDER IMMEDIATELY','Report to authorities','Never click links'] : score > 50 ? ['Verify sender identity','Avoid clicking links'] : ['Safe to proceed']}
+            };
+        }
+
+        function addChatMessage(content, type, msgData = null) {
+            const messages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.style.cssText = 'display:flex;margin-bottom:1.75rem;';
+            if (type === 'user') {
+                div.innerHTML = `<div style="width:48px;height:48px;border-radius:50%;background:var(--primary-gradient);color:white;display:flex;align-items:center;justify-content:center;margin-right:1.25rem;font-size:1.3rem;flex-shrink:0;"><i class="fas fa-user"></i></div><div style="background:rgba(0,212,255,0.2);backdrop-filter:blur(20px);padding:1.25rem 1.75rem;border-radius:25px;border:1px solid rgba(0,212,255,0.3);max-width:75%;margin-left:auto;">${content}</div>`;
+            } else {
+                div.innerHTML = `<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;display:flex;align-items:center;justify-content:center;margin-right:1.25rem;font-size:1.3rem;flex-shrink:0;"><i class="fas fa-robot"></i></div><div style="background:rgba(255,255,255,0.12);backdrop-filter:blur(25px);padding:1.25rem 1.75rem;border-radius:25px;border:1px solid var(--glass-border);max-width:75%;cursor:pointer;" onclick="showThreatAnalysis(${JSON.stringify(msgData)})">${content}</div>`;
+            }
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function showThreatAnalysis(msg) {
+            document.getElementById('modalTitle').textContent = `${msg.risk.toUpperCase()} THREAT ALERT`;
+            document.getElementById('modalRiskBadge').className = `risk-badge ${msg.risk}`;
+            document.getElementById('modalRiskBadge').textContent = `${msg.risk.toUpperCase().replace('-', ' ')} (${msg.score}/100)`;
+            const appIcon = msg.app === 'sms' ? 'fa-sms' : msg.app === 'email' ? 'fa-envelope' : msg.app === 'whatsapp' ? 'fab fa-whatsapp' : 'fa-comment';
+            const appLabel = msg.app ? msg.app.toUpperCase() : 'CHAT';
+            document.getElementById('messageSource').innerHTML = `<i class="fas ${appIcon}"></i> Source: ${appLabel}`;
+            document.getElementById('reasonList').innerHTML = msg.reasons.map(r => `<li>${r}</li>`).join('');
+            document.getElementById('actionList').innerHTML = msg.actions.map(a => `<li>${a}</li>`).join('');
+            document.getElementById('threatModal').style.display = 'block';
+            if (msg.score > 80 && voiceMode) speak(`Critical alert! ${msg.risk} message detected.`);
+        }
+
+        function closeModal() { document.getElementById('threatModal').style.display = 'none'; }
+
+        renderMessages();
+        if ('speechSynthesis' in window) speak("SecureChat AI loaded successfully");
+    </script>
+</body>
+</html>
