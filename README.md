@@ -5,7 +5,7 @@ SecureChat AI is an **enterprise-grade threat detection platform** that scans me
 ---
 
 ## Project Structure
-
+```
 secureChat-ai-scam-detector/
 │
 ├── v1-basic/ # Version 1 of the app (basic functionality)
@@ -19,7 +19,7 @@ secureChat-ai-scam-detector/
 │
 └── README.md # Project overview and instructions (this file)
 
-
+```
 ---
 
 ## Versions
