@@ -1,35 +1,66 @@
-# SecureChat AI – Scam Detection Chatbot
+# SecureChat AI - Scam Detector
 
-SecureChat AI is a beginner-friendly web-based chatbot that helps users identify
-potential scam or phishing messages using NLP-style keyword analysis.
-
-# Features
-- Scam & phishing message detection
-- Threat score (0–100)
-- Clear safety advice
-- Voice alerts (female/male)
-- Animated speaking bot
-- Clean, simple UI
-- No backend required
-
-# Built With
-- HTML
-- CSS
-- JavaScript
-- Web Speech API
-
-# Use Case
-Designed for beginners, students, and hackathon demos to raise awareness about
-online scams and suspicious messages.
-
-# How to Run
-1. Download or clone the repository
-2. Open `index.html` in a browser (Chrome recommended)
-3. Paste a message and click **Scan**
-
-# Disclaimer
-This project uses rule-based logic and is for educational/demo purposes only.
+SecureChat AI is an **enterprise-grade threat detection platform** that scans messages and chats across multiple apps (SMS, Email, WhatsApp) for potential phishing, fraud, or sensitive data leaks. The platform leverages AI-based pattern recognition to protect users from high-risk messages in real-time.
 
 ---
 
-✨ First project built with passion and curiosity.
+## Project Structure
+
+secureChat-ai-scam-detector/
+│
+├── v1-basic/ # Version 1 of the app (basic functionality)
+│ ├── index.html
+│ ├── style.css
+│ └── script.js
+│
+├── v2-advanced/ # Version 2 of the app (advanced features)
+│ ├── index.html
+│ └── ...other assets
+│
+├── README.md # Project overview and instructions (this file)
+
+
+---
+
+## Versions
+
+### v1.0 - Basic
+- Auto scanning of messages
+- Message classification: Safe / Suspicious / High-Risk
+- Manual block and ignore actions
+- Basic statistics display
+
+### v2.0 - Advanced
+- Chat scanner for live message analysis
+- Voice mode for accessibility
+- AI takeover mode to auto-block high-risk messages
+- Detailed risk indicators and recommended actions
+- Enhanced UI and animations
+- Enterprise-level dashboard with statistics and flowchart visualization
+
+---
+
+## Features
+
+- **Real-time Message Scanning**: Detect phishing links, sensitive data leaks, and suspicious patterns.  
+- **Multi-App Support**: Works with SMS, Email, and WhatsApp messages.  
+- **Voice Mode**: Interact with the scanner using speech recognition and audio alerts.  
+- **AI Takeover Mode**: Automatically protect users when multiple high-risk messages are ignored.  
+- **History Tracking**: Maintain a record of blocked and ignored messages.  
+- **Enterprise Dashboard**: Visualize statistics and threat analysis flow.
+
+---
+
+## Getting Started
+
+1. **Clone the repository**:
+
+```bash
+git clone https://github.com/your-username/secureChat-ai-scam-detector.git
+cd secureChat-ai-scam-detector
+
+## Usage
+
+- Open `index.html` in your browser.
+- For live chat scanning, type messages in the input box.
+- Observe the AI alerts and risk classification in real-time.
