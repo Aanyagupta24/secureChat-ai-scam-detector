@@ -68,3 +68,7 @@ All team members contributed equally.
 Please give credit to the original creators if you use or reference this project.
 
 ---
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
